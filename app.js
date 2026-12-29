@@ -163,7 +163,8 @@ function drawLobby() {
       beep(660, 0.12);
     }
   }
-  $("wait-button").disabled = left < 3000;
+  // 連打で先送りし続けないよう、待てるのは次の回まで
+  $("wait-button").disabled = left < 3000 || slot > pickSlot(now());
   meter *= 0.92;
   $("meter-bar").style.width = `${Math.min(100, (meter / 20) * 100)}%`;
   if (!sensorSeen && Date.now() - lobbyStart > 2000) {
@@ -274,7 +275,11 @@ $("quit-button").addEventListener("contextmenu", (event) => event.preventDefault
 
 $("join-button").addEventListener("click", join);
 $("again-button").addEventListener("click", join);
-$("wait-button").addEventListener("click", () => enterLobby(slot + 1));
+$("wait-button").addEventListener("click", () => {
+  if (slot <= pickSlot(now())) {
+    enterLobby(slot + 1);
+  }
+});
 $("home-button").addEventListener("click", () => showScreen("start"));
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && current !== "start") {
