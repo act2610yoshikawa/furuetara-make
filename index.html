@@ -5,37 +5,55 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101426">
   <title>震えたら負け</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <main id="screen-start" class="screen">
     <h1>震えたら<br>負け</h1>
     <ul class="rules">
-      <li><b class="go">緑</b>の間は、スマホを振り続ける</li>
+      <li><b class="go">緑</b>の間は、全力で振り続ける</li>
       <li><b class="stop">赤</b>になったら、ピタッと止まる</li>
       <li>ライフは3つ。なくなったら脱落</li>
     </ul>
+    <p id="start-error" class="error" role="alert"></p>
+    <button id="create-button" class="button" type="button">部屋を作る</button>
+    <button id="code-button" class="button second" type="button">番号で入る</button>
+    <button id="solo-button" class="quit" type="button">1人で練習</button>
+  </main>
+
+  <main id="screen-code" class="screen" hidden>
+    <p class="label">部屋の番号</p>
+    <p id="code-digits" class="code" aria-live="polite"></p>
+    <div id="keypad" class="keypad"></div>
+    <button id="enter-button" class="button" type="button">入る</button>
+    <button id="code-back" class="quit" type="button">もどる</button>
+  </main>
+
+  <main id="screen-lobby" class="screen" hidden>
+    <div>
+      <p id="room-label" class="label">部屋の番号</p>
+      <p id="room-code" class="code"></p>
+    </div>
+    <p id="member-count" class="label"></p>
+    <ul id="members" class="members"></ul>
     <fieldset class="levels">
-      <legend>止まる判定（全員同じにする）</legend>
+      <legend>きびしさ（部屋の全員に反映）</legend>
       <label><input type="radio" name="level" value="easy"><span>やさしい</span></label>
       <label><input type="radio" name="level" value="normal" checked><span>ふつう</span></label>
       <label><input type="radio" name="level" value="hard"><span>きびしい</span></label>
     </fieldset>
-    <p id="start-error" class="error" role="alert"></p>
-    <button id="join-button" class="button" type="button">参加する</button>
-    <p class="note">1人1台。全員で同時に押してね</p>
+    <div class="practice">
+      <p id="practice-text"></p>
+      <div class="meter"><div id="meter-bar"></div><i id="meter-line"></i></div>
+    </div>
+    <button id="go-button" class="button" type="button">スタート</button>
+    <button id="leave-button" class="quit" type="button">部屋を出る</button>
   </main>
 
-  <main id="screen-lobby" class="screen" hidden>
-    <p class="label">全員このマーク？</p>
-    <p id="mark" class="mark"></p>
-    <p class="label">スタートまで <span id="countdown" class="countdown"></span></p>
-    <div class="practice">
-      <p id="practice-text">試しに振ってみて</p>
-      <div class="meter"><div id="meter-bar"></div></div>
-    </div>
-    <p class="note">手から飛ばさないように、しっかり握ってね</p>
-    <button id="wait-button" class="button sub" type="button">マークが違う人は、1回待つ</button>
+  <main id="screen-count" class="screen" hidden>
+    <p class="label">しっかり握って、構えて！</p>
+    <p id="countdown" class="countdown"></p>
+    <p class="note">あなたは <span id="my-icon" class="my-icon"></span></p>
   </main>
 
   <main id="screen-play" class="screen" hidden>
@@ -43,19 +61,20 @@
     <p id="order" class="order"></p>
     <p id="notice" class="notice" role="alert"></p>
     <p id="time-left" class="label"></p>
-    <button id="quit-button" class="quit" type="button">長押しでやめる</button>
+    <button id="quit-button" class="quit" type="button">長押しで降参</button>
   </main>
 
   <main id="screen-result" class="screen" hidden>
     <p id="result-title" class="result-title"></p>
-    <p id="result-main" class="result-main"></p>
-    <p id="result-sub" class="label"></p>
+    <ol id="ranking" class="ranking"></ol>
     <p id="result-hint" class="note"></p>
     <button id="again-button" class="button" type="button">もう1回</button>
-    <button id="home-button" class="quit" type="button">最初の画面へ</button>
+    <button id="exit-button" class="quit" type="button">部屋を出る</button>
   </main>
 
-  <script src="game.js"></script>
-  <script src="app.js"></script>
+  <script src="game.js?v=2"></script>
+  <script src="net.js?v=2"></script>
+  <script src="room.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

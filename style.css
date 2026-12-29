@@ -115,16 +115,15 @@ h1 {
 .button:active { transform: translateY(3px); }
 .button:disabled { opacity: 0.35; transform: none; }
 
-.button.sub {
-  min-height: 60px;
-  border: 2px solid #59618a;
+.button.second {
+  border: 3px solid var(--go);
   background: transparent;
-  color: var(--text);
-  font-size: 18px;
+  color: var(--go);
 }
 
 .button:focus-visible,
 .quit:focus-visible,
+.keypad button:focus-visible,
 .levels input:focus-visible + span {
   outline: 4px solid #fff;
   outline-offset: 3px;
@@ -140,23 +139,66 @@ h1 {
 
 .error:empty { display: none; }
 
-.mark {
-  font-size: min(38vw, 190px);
-  line-height: 1.1;
-}
-
 .countdown {
-  display: inline-block;
-  min-width: 1.3em;
-  font-size: 56px;
+  font-size: min(60vw, 300px);
   font-weight: 900;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
+.my-icon { font-size: 48px; vertical-align: middle; }
+
+.code {
+  font-size: min(20vw, 96px);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+}
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+
+.keypad button {
+  min-height: 56px;
+  border: 0;
+  border-radius: 16px;
+  background: #2a3154;
+  color: inherit;
+  font: inherit;
+  font-size: 28px;
+  touch-action: manipulation;
+}
+
+.keypad button:active { background: #59618a; }
+
+.members {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  min-height: 74px;
+  padding: 0;
+  list-style: none;
+  font-size: 40px;
+  line-height: 1.2;
+}
+
+.members small {
+  display: block;
+  font-size: 13px;
+}
+
+.members .is-dim { opacity: 0.35; }
+
 .practice { width: 100%; }
 
 .meter {
+  position: relative;
   height: 18px;
   margin-top: 8px;
   overflow: hidden;
@@ -168,6 +210,14 @@ h1 {
   width: 0;
   height: 100%;
   background: var(--go);
+}
+
+#meter-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: #fff;
 }
 
 /* プレイ中：遠くからでも色と文字の両方で分かるようにする */
@@ -219,9 +269,24 @@ h1 {
   line-height: 1.1;
 }
 
-.result-main {
-  font-size: min(19vw, 100px);
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.2;
+.ranking {
+  width: 100%;
+  padding: 0;
+  list-style: none;
+  font-size: 22px;
 }
+
+.ranking li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 4px 14px;
+  border-radius: 12px;
+}
+
+.ranking .is-loser { background: #c4161c; color: #fff; }
+
+#result-hint { min-height: 1.4em; font-size: 24px; }
+
+#screen-code { gap: 14px; }

@@ -1,19 +1,25 @@
 "use strict";
 
-// 画面に触らない「ルール」だけのファイル。
-// 通信はしない。全員のスマホが同じ時刻から同じ計算をして、同じ緑と赤の並びを作る。
+// 画面にも通信にも触らない「ルール」だけのファイル。
+// 部屋の全員が同じ種(seed)から計算して、同じ緑と赤の並びを作る。
 
 const GAME_MS = 60000;
-const SLOT_MS = 20000; // 20秒ごとにスタートの機会がある
-const MIN_WAIT_MS = 8000; // 参加してからスタートまで最低でも空ける時間
 const LIVES = 3;
-
-const SHAKE_LEVEL = 8; // これより強ければ「振っている」(m/s²)
-const IDLE_MS = 1300; // 緑でこの時間サボるとライフが減る
 const AWAY_MS = 1500; // 画面を離れたとみなす時間
-const STILL_LIMIT = { easy: 3, normal: 2, hard: 1.2 }; // 赤で許される揺れ(m/s²)
+const START_BONUS_MS = 400; // 緑に変わってから振り始めるまでの余裕
 
-const MARKS = ["🐙", "🍣", "🚀", "🌵", "🍩", "👻", "🐧", "🔔"];
+// shake: 緑で必要な振りの強さ(m/s²) / idle: サボれる時間(ms) / still: 赤で許される揺れ
+const LEVELS = {
+  easy: { shake: 10, idle: 1200, still: 2 },
+  normal: { shake: 14, idle: 1000, still: 1 },
+  hard: { shake: 18, idle: 800, still: 0.5 },
+};
+const TURN_SCALE = 20; // 回転は 20度/秒 を 揺れ1 と同じに数える
+
+// 止まれているかの判定に使う値。ゆっくり傾ける動きも見逃さない
+function wobbleOf(power, turn) {
+  return Math.max(power, turn / TURN_SCALE);
+}
 
 // 同じ種からは必ず同じ順番で数が出る乱数
 function makeRandom(seed) {
@@ -27,17 +33,9 @@ function makeRandom(seed) {
   };
 }
 
-function pickSlot(now) {
-  return Math.ceil((now + MIN_WAIT_MS) / SLOT_MS);
-}
-
-function markOf(slot) {
-  return MARKS[slot % MARKS.length];
-}
-
 // 緑と赤の並びを作る。後半ほど短くなり、フェイントが増える
-function makeSchedule(slot) {
-  const random = makeRandom(slot);
+function makeSchedule(seed) {
+  const random = makeRandom(seed);
   const segments = [];
   let start = 0;
   let color = "green";
@@ -65,7 +63,7 @@ function makeSchedule(slot) {
 class Judge {
   constructor(schedule, level) {
     this.schedule = schedule;
-    this.limit = STILL_LIMIT[level];
+    this.rule = LEVELS[level];
     this.lives = LIVES;
     this.index = 0;
     this.lastTick = 0;
@@ -89,7 +87,7 @@ class Judge {
 
   // 赤に変わってから、判定を始めるまでの猶予
   grace() {
-    return this.segment.start < GAME_MS / 2 ? 900 : 700;
+    return this.segment.start < GAME_MS / 2 ? 750 : 600;
   }
 
   // 色が実際に画面に出たときに呼ぶ。描画が遅れた分だけ判定も遅らせる
@@ -100,6 +98,12 @@ class Judge {
 
   get isShown() {
     return this.shownIndex === this.index;
+  }
+
+  // 自分からやめる
+  quit(t) {
+    this.lives = 0;
+    this.outAt = t;
   }
 
   lose(t, reason) {
@@ -130,8 +134,8 @@ class Judge {
       return this.lose(t, "away");
     }
     if (this.segment.color === "green" && this.isShown && !this.missed) {
-      const since = Math.max(this.shownAt, this.lastShake);
-      if (t - since > IDLE_MS) {
+      const since = Math.max(this.shownAt + START_BONUS_MS, this.lastShake);
+      if (t - since > this.rule.idle) {
         return this.lose(t, "idle");
       }
     }
@@ -139,13 +143,13 @@ class Judge {
   }
 
   // センサーの値を受け取る
-  motion(t, power) {
+  motion(t, power, turn = 0) {
     const lost = this.tick(t);
     if (lost || this.outAt !== null || t < 0 || t >= GAME_MS) {
       return lost;
     }
     if (this.segment.color === "green") {
-      if (power > SHAKE_LEVEL) {
+      if (power > this.rule.shake) {
         this.lastShake = t;
       }
       return null;
@@ -153,9 +157,10 @@ class Judge {
     if (!this.isShown || t - this.shownAt < this.grace()) {
       return null;
     }
-    this.wobbleSum += power;
+    const wobble = wobbleOf(power, turn);
+    this.wobbleSum += wobble;
     this.wobbleCount += 1;
-    if (power > this.limit && !this.missed) {
+    if (wobble > this.rule.still && !this.missed) {
       // 一瞬のノイズで減らないよう、続けて2回超えたときだけ数える
       if (t - this.lastOver < 150) {
         return this.lose(t, "moved");
@@ -167,5 +172,5 @@ class Judge {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { GAME_MS, SLOT_MS, MIN_WAIT_MS, LIVES, pickSlot, markOf, makeSchedule, Judge };
+  module.exports = { GAME_MS, LIVES, LEVELS, makeSchedule, Judge };
 }
